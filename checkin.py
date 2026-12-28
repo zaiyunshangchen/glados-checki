@@ -305,7 +305,12 @@ def main() -> bool:
         g.get_points()
         already_done = g.today_done
 
-        if already_done:
+        # GLaDOS 2026-12 起对机房 IP（GitHub Actions runner）直接拦截签到：
+        # 返回「Bot check-in is not allowed」并倒扣 1 分（流水里的 system:bot_penalty）。
+        # 所以云端只做只读核对，不再发送签到请求；真实签到改在本机执行。
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            res = {'code': 1, 'message': '云端只读（GLaDOS 已拦截机房 IP，签到改由本机执行）'}
+        elif already_done:
             res = {'code': 1, 'message': f"今日已签到（{g.today_change} 分），不重复请求"}
         elif g.auth_error:
             res = None
